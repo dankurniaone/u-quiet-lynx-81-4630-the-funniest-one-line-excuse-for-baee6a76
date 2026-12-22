@@ -1,29 +1,39 @@
-#!/usr/bin/env python3
-"""Write the one-line pajamas excuse to entry.txt."""
-
 import os
-from pathlib import Path
 
-LINE = (
-    "The same delivery driver saw me in these pajamas at 9:04, 12:30, and 6:37 — "
-    "changing now would make him think a stranger broke in."
-)
+LINE = "My daughter declared Pajama Day at 7:30, fined my jeans ten stickers, and still patrols the hall at 6 to catch me changing."
 
 
-def output_dir() -> Path:
-    env = os.environ.get("MAKEFUN_OUTPUT_DIR")
-    if env:
-        return Path(env)
-    if Path("/output").is_dir():
-        return Path("/output")
-    return Path("./output")
+def candidate_paths():
+    env_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    paths = []
+    if env_dir:
+        paths.append(os.path.join(env_dir, "entry.txt"))
+    paths.extend(["/output/entry.txt", os.path.join(".", "output", "entry.txt")])
+    # Deduplicate while preserving order, in case env points at a default.
+    seen = set()
+    unique = []
+    for path in paths:
+        key = os.path.normpath(path)
+        if key not in seen:
+            seen.add(key)
+            unique.append(path)
+    return unique
 
 
-def main() -> None:
-    target_dir = output_dir()
-    target_dir.mkdir(parents=True, exist_ok=True)
-    (target_dir / "entry.txt").write_text(LINE + "\n", encoding="utf-8")
-    print(LINE)
+def write_entry(path):
+    parent = os.path.dirname(path)
+    if parent:
+        os.makedirs(parent, exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(LINE + "\n")
+
+
+def main():
+    for path in candidate_paths():
+        try:
+            write_entry(path)
+        except Exception:
+            continue
 
 
 if __name__ == "__main__":
