@@ -1,7 +1,7 @@
-#!/usr/bin/env python3
-"""Pajamas one-liner entry."""
+"""One-line excuse for staying in pajamas all day."""
 
 import os
+import sys
 from pathlib import Path
 
 LINE = (
@@ -10,31 +10,35 @@ LINE = (
 )
 
 
-def candidate_dirs():
-    ordered = []
+def output_dirs():
+    """Candidate folders the judge might read from, in priority order."""
+    dirs = []
     env_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
     if env_dir:
-        ordered.append(Path(env_dir))
-    ordered.append(Path("/output"))
-    ordered.append(Path("./output"))
-    unique = []
-    for directory in ordered:
-        if directory not in unique:
-            unique.append(directory)
-    return unique
+        dirs.append(Path(env_dir))
+    dirs.append(Path("/output"))
+    dirs.append(Path("./output"))
+    return dirs
+
+
+def write_line():
+    """Write the line everywhere it might be read; return how many landed."""
+    landed = 0
+    for folder in output_dirs():
+        try:
+            folder.mkdir(parents=True, exist_ok=True)
+            (folder / "entry.txt").write_text(LINE + "\n", encoding="utf-8")
+            landed += 1
+        except OSError:
+            continue
+    return landed
 
 
 def main():
-    for directory in candidate_dirs():
-        try:
-            directory.mkdir(parents=True, exist_ok=True)
-            target = directory / "entry.txt"
-            target.write_text(LINE + "\n", encoding="utf-8")
-            return 0
-        except OSError:
-            continue
-    return 0
+    print(LINE)
+    landed = write_line()
+    print(f"entry.txt written to {landed} folder(s)", file=sys.stderr)
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    main()
