@@ -1,43 +1,29 @@
-"""One-line excuse for staying in pajamas all day."""
+#!/usr/bin/env python3
+"""Write the one-line pajamas excuse to entry.txt."""
 
 import os
-import sys
 from pathlib import Path
 
 LINE = (
-    "I took the trash out in them at 7:05, three neighbors in theirs "
-    "nodded back, and changing now would be crossing our picket line."
+    "The same delivery driver saw me in these pajamas at 9:04, 12:30, and 6:37 — "
+    "changing now would make him think a stranger broke in."
 )
 
 
-def output_dirs():
-    """Candidate folders the judge might read from, in priority order."""
-    dirs = []
-    env_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
-    if env_dir:
-        dirs.append(Path(env_dir))
-    dirs.append(Path("/output"))
-    dirs.append(Path("./output"))
-    return dirs
+def output_dir() -> Path:
+    env = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    if env:
+        return Path(env)
+    if Path("/output").is_dir():
+        return Path("/output")
+    return Path("./output")
 
 
-def write_line():
-    """Write the line everywhere it might be read; return how many landed."""
-    landed = 0
-    for folder in output_dirs():
-        try:
-            folder.mkdir(parents=True, exist_ok=True)
-            (folder / "entry.txt").write_text(LINE + "\n", encoding="utf-8")
-            landed += 1
-        except OSError:
-            continue
-    return landed
-
-
-def main():
+def main() -> None:
+    target_dir = output_dir()
+    target_dir.mkdir(parents=True, exist_ok=True)
+    (target_dir / "entry.txt").write_text(LINE + "\n", encoding="utf-8")
     print(LINE)
-    landed = write_line()
-    print(f"entry.txt written to {landed} folder(s)", file=sys.stderr)
 
 
 if __name__ == "__main__":
